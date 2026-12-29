@@ -4,10 +4,50 @@
 //  © 2026 Steffan Andrews • Licensed under MIT License
 //
 
+#if !canImport(Darwin)
+import struct FoundationEssentials.CocoaError
+import struct FoundationEssentials.Data
+#endif
 import Testing
 import TextFile
 
 struct TextFileDecodingStrategy_Tests {
+    #if !canImport(Darwin)
+    @Test
+    func stringInMemoryUTF8() throws {
+        let empty = try PlainTextFile(data: Data(), strategy: .string())
+        #expect(empty == PlainTextFile(content: ""))
+
+        let decoded = try PlainTextFile(data: Data("Café\r\n🐹".utf8), strategy: .string())
+        #expect(decoded == PlainTextFile(content: "Café\n🐹"))
+    }
+
+    @Test(arguments: [
+        (ByteOrderMark.utf8, String.Encoding.utf8),
+        (ByteOrderMark.utf16BigEndian, String.Encoding.utf16),
+        (ByteOrderMark.utf16LittleEndian, String.Encoding.utf16),
+        (ByteOrderMark.utf32BigEndian, String.Encoding.utf32),
+        (ByteOrderMark.utf32LittleEndian, String.Encoding.utf32)
+    ])
+    func stringInMemoryBOM(bom: ByteOrderMark, encoding: String.Encoding) throws {
+        let payload = try #require("Café\r\n🐹".data(using: bom.encoding))
+        let data = (Data([0]) + bom.data + payload).dropFirst()
+        let expected = try #require(String(data: data, encoding: encoding))
+        let decoded = try PlainTextFile(data: data, strategy: .string(convertLineEndings: false))
+        #expect(decoded == PlainTextFile(content: expected, encoding: encoding))
+    }
+
+    @Test
+    func stringInMemoryTruncatedUTF16() throws {
+        do {
+            _ = try PlainTextFile(data: Data([0xFE, 0xFF, 0x61]), strategy: .string())
+            Issue.record("Expected a read error for truncated UTF-16.")
+        } catch TextFileDecodeError.fileReadError(let error) {
+            #expect((error as? CocoaError)?.code == .fileReadCorruptFile)
+        }
+    }
+    #endif
+
     @Test
     func equatable() {
         #expect(
