@@ -7,6 +7,9 @@
 import Testing
 import TextFile
 
+/// This suite tests generic methods and protocol implementations for the `TextFileDecodingStrategy`
+/// protocol. This suite does not test implementation of the decoding logic of any particular strategy.
+/// Specific decoding strategy decoding implementation tests are located elsewhere in the test target.
 struct TextFileDecodingStrategy_Tests {
     @Test
     func equatable() {
