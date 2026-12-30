@@ -13,17 +13,13 @@ import class Foundation.NSString
 import struct Foundation.URL
 import struct Foundation.UUID
 #else
-import class Foundation.NSString
+import struct FoundationEssentials.CocoaError
 import struct FoundationEssentials.Data
-import protocol FoundationEssentials.DataProtocol
-import class FoundationEssentials.FileManager
 import struct FoundationEssentials.URL
-import struct FoundationEssentials.UUID
 #endif
 
 /// String-based text file encoding detection.
-/// This method is available on all platforms, but requires writing the text file data to disk if it does
-/// not already exist as a file.
+/// On Apple platforms, decoding in-memory data uses a temporary file.
 public struct StringTextFileDecodingStrategy {
     public var convertLineEndings: Bool
 
@@ -40,6 +36,7 @@ extension StringTextFileDecodingStrategy: Sendable { }
 
 extension StringTextFileDecodingStrategy: TextFileDecodingStrategy {
     public func decodeText(in data: Data) throws(TextFileDecodeError) -> PlainTextFile {
+        #if canImport(Darwin)
         let (textFileURL, isTemporaryFile) = try writeTemporaryFileIfNecessary(data: data, fileURL: nil)
 
         defer {
@@ -48,6 +45,20 @@ extension StringTextFileDecodingStrategy: TextFileDecodingStrategy {
         }
 
         return try decodeText(in: data, fileURL: textFileURL)
+        #else
+        // Let Foundation handle the byte order and consume the BOM.
+        let encoding: String.Encoding = switch data.byteOrderMarkPrefix {
+        case .utf32BigEndian, .utf32LittleEndian: .utf32
+        case .utf16BigEndian, .utf16LittleEndian: data.count.isMultiple(of: 2) ? .utf16 : .utf8
+        case .utf8, nil: .utf8
+        }
+
+        guard var text = String(data: data, encoding: encoding) else {
+            throw .fileReadError(underlyingError: CocoaError(.fileReadCorruptFile))
+        }
+        if convertLineEndings { text = text.fixedLineBreaks }
+        return PlainTextFile(content: text, encoding: encoding)
+        #endif
     }
 
     public func decodeText(in data: Data, fileURL: URL) throws(TextFileDecodeError) -> PlainTextFile {
@@ -76,6 +87,7 @@ extension StringTextFileDecodingStrategy: TextFileDecodingStrategy {
 
 // MARK: - Utilities
 
+#if canImport(Darwin)
 extension StringTextFileDecodingStrategy {
     func writeTemporaryFileIfNecessary(data: Data, fileURL: URL?) throws(TextFileDecodeError) -> (url: URL, isTemporary: Bool) {
         if let fileURL,
@@ -98,12 +110,12 @@ extension StringTextFileDecodingStrategy {
         }
     }
 }
+#endif
 
 // MARK: - Static Constructors
 
 extension TextFileDecodingStrategy where Self == StringTextFileDecodingStrategy {
-    /// NSString-based text file encoding detection.
-    /// This method is only available on Apple platforms.
+    /// String-based text file encoding detection.
     public static func string(convertLineEndings: Bool = true) -> StringTextFileDecodingStrategy {
         StringTextFileDecodingStrategy(convertLineEndings: convertLineEndings)
     }
