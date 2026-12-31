@@ -23,7 +23,7 @@ import struct FoundationEssentials.URL
 import struct FoundationEssentials.UUID
 #endif
 
-/// Hybrid text file decoding strategy.
+/// Hybrid text file decoding strategy (recommended).
 public struct HybridTextFileDecodingStrategy {
     /// If `true`, allow lossy text decoding if decoding can't be detected automatically.
     public var allowLossy: Bool
@@ -296,7 +296,7 @@ extension HybridTextFileDecodingStrategy {
 // MARK: - Static Constructors
 
 extension TextFileDecodingStrategy where Self == HybridTextFileDecodingStrategy {
-    /// Returns the best text file decoding method for the current platform.
+    /// Returns the best text file decoding method for the current platform (recommended).
     public static func hybrid(allowLossy: Bool = true) -> HybridTextFileDecodingStrategy {
         HybridTextFileDecodingStrategy(allowLossy: allowLossy)
     }

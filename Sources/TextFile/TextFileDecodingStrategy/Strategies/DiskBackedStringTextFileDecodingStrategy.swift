@@ -21,12 +21,18 @@ import struct FoundationEssentials.URL
 import struct FoundationEssentials.UUID
 #endif
 
-/// String-based text file encoding detection.
-///
-/// Uses the `String(contentsOfFile:usedEncoding:)` API.
+/// `String`-based text file encoding detection.
+/// Uses the `String(contentsOfFile:usedEncoding:)` API which requires decoding text file content
+/// from a file on disk.
 ///
 /// This method is available on all platforms, but requires writing the text file data to disk if it does
 /// not already exist as a file.
+///
+/// > Important:
+/// >
+/// > This strategy is not typically meant to be used as a primary general-purpose decoding strategy.
+/// > It is designed to be used as a conditional part of a broader text decoding heuristic.
+/// > It is recommended to use the `HybridTextFileDecodingStrategy` as a primary decoding strategy.
 public struct DiskBackedStringTextFileDecodingStrategy {
     public var convertLineEndings: Bool
 
@@ -105,13 +111,18 @@ extension DiskBackedStringTextFileDecodingStrategy {
 // MARK: - Static Constructors
 
 extension TextFileDecodingStrategy where Self == DiskBackedStringTextFileDecodingStrategy {
-    /// Disk-backed `String`-based text file encoding detection.
-    ///
+    /// `String`-based text file encoding detection.
     /// Uses the `String(contentsOfFile:usedEncoding:)` API which requires decoding text file content
     /// from a file on disk.
     ///
     /// This method is available on all platforms, but requires writing the text file data to disk if it does
     /// not already exist as a file.
+    ///
+    /// > Important:
+    /// >
+    /// > This strategy is not typically meant to be used as a primary general-purpose decoding strategy.
+    /// > It is designed to be used as a conditional part of a broader text decoding heuristic.
+    /// > It is recommended to use the `HybridTextFileDecodingStrategy` as a primary decoding strategy.
     public static func diskBackedString(convertLineEndings: Bool = true) -> DiskBackedStringTextFileDecodingStrategy {
         DiskBackedStringTextFileDecodingStrategy(convertLineEndings: convertLineEndings)
     }
