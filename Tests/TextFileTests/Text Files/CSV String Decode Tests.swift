@@ -63,7 +63,7 @@ struct CSV_StringDecode_Tests {
         let data = try resource.data()
 
         // check detected encoding
-        let strategy: some TextFileDecodingStrategy = .string()
+        let strategy: some TextFileDecodingStrategy = .diskBackedString()
         let preferredEncoding: String.Encoding = .macOSRoman // String API can't auto-detect MacRoman, must specify it
         let decoded = try isInMemory
             ? PlainTextFile(data: data, strategy: strategy, preferring: preferredEncoding)
@@ -127,7 +127,7 @@ struct CSV_StringDecode_Tests {
         let data = try resource.data()
 
         // check detected encoding
-        let strategy: some TextFileDecodingStrategy = .string()
+        let strategy: some TextFileDecodingStrategy = .diskBackedString()
         let decoded = try isInMemory
             ? PlainTextFile(data: data, strategy: strategy)
             : PlainTextFile(url: url, strategy: strategy)
@@ -193,7 +193,7 @@ struct CSV_StringDecode_Tests {
         let data = try resource.data()
 
         // check detected encoding
-        let strategy: some TextFileDecodingStrategy = .string()
+        let strategy: some TextFileDecodingStrategy = .diskBackedString()
         let decoded = try isInMemory
             ? PlainTextFile(data: data, strategy: strategy)
             : PlainTextFile(url: url, strategy: strategy)
@@ -256,7 +256,7 @@ struct CSV_StringDecode_Tests {
 
         // check detected encoding
         withKnownIssue("String decoding API cannot auto-detect UTF-16 without a BOM.") {
-            let strategy: some TextFileDecodingStrategy = .string()
+            let strategy: some TextFileDecodingStrategy = .diskBackedString()
             let decoded = try isInMemory
                 ? PlainTextFile(data: data, strategy: strategy)
                 : PlainTextFile(url: url, strategy: strategy)
@@ -323,7 +323,7 @@ struct CSV_StringDecode_Tests {
         let data = try resource.data()
 
         // check detected encoding
-        let strategy: some TextFileDecodingStrategy = .string()
+        let strategy: some TextFileDecodingStrategy = .diskBackedString()
         let decoded = try isInMemory
             ? PlainTextFile(data: data, strategy: strategy)
             : PlainTextFile(url: url, strategy: strategy)
@@ -386,7 +386,7 @@ struct CSV_StringDecode_Tests {
 
         // check detected encoding
         withKnownIssue("String decoding API cannot auto-detect UTF-16 without a BOM.") {
-            let strategy: some TextFileDecodingStrategy = .string()
+            let strategy: some TextFileDecodingStrategy = .diskBackedString()
             let decoded = try isInMemory
                 ? PlainTextFile(data: data, strategy: strategy)
                 : PlainTextFile(url: url, strategy: strategy)
@@ -453,7 +453,7 @@ struct CSV_StringDecode_Tests {
         let data = try resource.data()
 
         // check detected encoding
-        let strategy: some TextFileDecodingStrategy = .string()
+        let strategy: some TextFileDecodingStrategy = .diskBackedString()
         let decoded = try isInMemory
             ? PlainTextFile(data: data, strategy: strategy)
             : PlainTextFile(url: url, strategy: strategy)
@@ -516,7 +516,7 @@ struct CSV_StringDecode_Tests {
 
         // check detected encoding
         withKnownIssue("String decoding API cannot auto-detect UTF-32 without a BOM.") {
-            let strategy: some TextFileDecodingStrategy = .string()
+            let strategy: some TextFileDecodingStrategy = .diskBackedString()
             let decoded = try isInMemory
                 ? PlainTextFile(data: data, strategy: strategy)
                 : PlainTextFile(url: url, strategy: strategy)
@@ -583,7 +583,7 @@ struct CSV_StringDecode_Tests {
         let data = try resource.data()
 
         // check detected encoding
-        let strategy: some TextFileDecodingStrategy = .string()
+        let strategy: some TextFileDecodingStrategy = .diskBackedString()
         let decoded = try isInMemory
             ? PlainTextFile(data: data, strategy: strategy)
             : PlainTextFile(url: url, strategy: strategy)
@@ -647,7 +647,7 @@ struct CSV_StringDecode_Tests {
         // check detected encoding
         // TODO: add support for Windows 1252 decoding on Linux
         withKnownIssue("String decoding API doesn't recognize Windows 1252 encoding.") {
-            let strategy: some TextFileDecodingStrategy = .string()
+            let strategy: some TextFileDecodingStrategy = .diskBackedString()
             let decoded = try isInMemory
                 ? PlainTextFile(data: data, strategy: strategy)
                 : PlainTextFile(url: url, strategy: strategy)

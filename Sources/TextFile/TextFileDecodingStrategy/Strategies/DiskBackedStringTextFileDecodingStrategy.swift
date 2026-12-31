@@ -1,5 +1,5 @@
 //
-//  StringTextFileDecodingStrategy.swift
+//  DiskBackedStringTextFileDecodingStrategy.swift
 //  SwiftTextFile • https://github.com/orchetect/swift-textfile
 //  © 2026 Steffan Andrews • Licensed under MIT License
 //
@@ -22,9 +22,12 @@ import struct FoundationEssentials.UUID
 #endif
 
 /// String-based text file encoding detection.
+///
+/// Uses the `String(contentsOfFile:usedEncoding:)` API.
+///
 /// This method is available on all platforms, but requires writing the text file data to disk if it does
 /// not already exist as a file.
-public struct StringTextFileDecodingStrategy {
+public struct DiskBackedStringTextFileDecodingStrategy {
     public var convertLineEndings: Bool
 
     public init(convertLineEndings: Bool = true) {
@@ -32,13 +35,13 @@ public struct StringTextFileDecodingStrategy {
     }
 }
 
-extension StringTextFileDecodingStrategy: Equatable { }
+extension DiskBackedStringTextFileDecodingStrategy: Equatable { }
 
-extension StringTextFileDecodingStrategy: Hashable { }
+extension DiskBackedStringTextFileDecodingStrategy: Hashable { }
 
-extension StringTextFileDecodingStrategy: Sendable { }
+extension DiskBackedStringTextFileDecodingStrategy: Sendable { }
 
-extension StringTextFileDecodingStrategy: TextFileDecodingStrategy {
+extension DiskBackedStringTextFileDecodingStrategy: TextFileDecodingStrategy {
     public func decodeText(in data: Data) throws(TextFileDecodeError) -> PlainTextFile {
         let (textFileURL, isTemporaryFile) = try writeTemporaryFileIfNecessary(data: data, fileURL: nil)
 
@@ -76,7 +79,7 @@ extension StringTextFileDecodingStrategy: TextFileDecodingStrategy {
 
 // MARK: - Utilities
 
-extension StringTextFileDecodingStrategy {
+extension DiskBackedStringTextFileDecodingStrategy {
     func writeTemporaryFileIfNecessary(data: Data, fileURL: URL?) throws(TextFileDecodeError) -> (url: URL, isTemporary: Bool) {
         if let fileURL,
            let (isExists, isDirectory) = fileURL.fileURLStatus,
@@ -101,10 +104,15 @@ extension StringTextFileDecodingStrategy {
 
 // MARK: - Static Constructors
 
-extension TextFileDecodingStrategy where Self == StringTextFileDecodingStrategy {
-    /// NSString-based text file encoding detection.
-    /// This method is only available on Apple platforms.
-    public static func string(convertLineEndings: Bool = true) -> StringTextFileDecodingStrategy {
-        StringTextFileDecodingStrategy(convertLineEndings: convertLineEndings)
+extension TextFileDecodingStrategy where Self == DiskBackedStringTextFileDecodingStrategy {
+    /// Disk-backed `String`-based text file encoding detection.
+    ///
+    /// Uses the `String(contentsOfFile:usedEncoding:)` API which requires decoding text file content
+    /// from a file on disk.
+    ///
+    /// This method is available on all platforms, but requires writing the text file data to disk if it does
+    /// not already exist as a file.
+    public static func diskBackedString(convertLineEndings: Bool = true) -> DiskBackedStringTextFileDecodingStrategy {
+        DiskBackedStringTextFileDecodingStrategy(convertLineEndings: convertLineEndings)
     }
 }

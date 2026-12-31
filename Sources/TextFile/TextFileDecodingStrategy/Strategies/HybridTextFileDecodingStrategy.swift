@@ -307,7 +307,7 @@ extension TextFileDecodingStrategy where Self == AnyTextFileDecodingStrategy {
         #if canImport(Darwin)
         return AnyTextFileDecodingStrategy(.nsString(allowLossy: allowLossy))
         #else
-        return AnyTextFileDecodingStrategy(.string())
+        return AnyTextFileDecodingStrategy(.diskBackedString())
         #endif
     }
 }

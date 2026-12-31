@@ -50,7 +50,7 @@ struct TextFileDecodingStrategy_Tests {
 
         #expect(
             AnyTextFileDecodingStrategy(.hybrid(allowLossy: true))
-                != AnyTextFileDecodingStrategy(.string())
+                != AnyTextFileDecodingStrategy(.diskBackedString())
         )
     }
 
@@ -105,7 +105,7 @@ struct TextFileDecodingStrategy_Tests {
 
         #expect(
             !AnyTextFileDecodingStrategy(.hybrid(allowLossy: true))
-                .isEqual(to: AnyTextFileDecodingStrategy(.string()))
+                .isEqual(to: AnyTextFileDecodingStrategy(.diskBackedString()))
         )
     }
 
