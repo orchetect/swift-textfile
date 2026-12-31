@@ -20,7 +20,7 @@ import struct FoundationEssentials.URL
 /// >
 /// > This strategy is not typically meant to be used as a primary general-purpose decoding strategy.
 /// > It is designed to be used as a conditional part of a broader text decoding heuristic.
-/// > It is recommended to use the `HybridTextFileDecodingStrategy` as a primary decoding strategy.
+/// > It is recommended to use the `SmartTextFileDecodingStrategy` as a primary decoding strategy.
 public struct ExplicitTextFileDecodingStrategy {
     public var convertLineEndings: Bool
 
@@ -89,7 +89,7 @@ extension TextFileDecodingStrategy where Self == ExplicitTextFileDecodingStrateg
     /// >
     /// > This strategy is not typically meant to be used as a primary general-purpose decoding strategy.
     /// > It is designed to be used as a conditional part of a broader text decoding heuristic.
-    /// > It is recommended to use the `HybridTextFileDecodingStrategy` as a primary decoding strategy.
+    /// > It is recommended to use the `SmartTextFileDecodingStrategy` as a primary decoding strategy.
     public static func string(encoding: String.Encoding, convertLineEndings: Bool = true) -> ExplicitTextFileDecodingStrategy {
         ExplicitTextFileDecodingStrategy(encoding: encoding, convertLineEndings: convertLineEndings)
     }

@@ -56,7 +56,7 @@ extension PlainTextFile {
     /// - Parameters:
     ///   - data: Raw (encoded) text file content.
     ///   - encoding: Optionally supply a text encoding if it is known.
-    ///     If decoding fails or this parameter is `nil`, a hybrid auto-detection strategy will be used to attempt
+    ///     If decoding fails or this parameter is `nil`, a smart decoding strategy will be used to attempt
     ///     to auto-detect the text encoding.
     public init(
         data: Data,

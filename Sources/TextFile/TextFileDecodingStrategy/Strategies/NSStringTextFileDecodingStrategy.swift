@@ -25,7 +25,7 @@ import struct Foundation.UUID
 /// >
 /// > This strategy is not typically meant to be used as a primary general-purpose decoding strategy.
 /// > It is designed to be used as a conditional part of a broader text decoding heuristic.
-/// > It is recommended to use the `HybridTextFileDecodingStrategy` as a primary decoding strategy.
+/// > It is recommended to use the `SmartTextFileDecodingStrategy` as a primary decoding strategy.
 public struct NSStringTextFileDecodingStrategy {
     public var convertLineEndings: Bool
 
@@ -165,7 +165,7 @@ extension TextFileDecodingStrategy where Self == NSStringTextFileDecodingStrateg
     /// >
     /// > This strategy is not typically meant to be used as a primary general-purpose decoding strategy.
     /// > It is designed to be used as a conditional part of a broader text decoding heuristic.
-    /// > It is recommended to use the `HybridTextFileDecodingStrategy` as a primary decoding strategy.
+    /// > It is recommended to use the `SmartTextFileDecodingStrategy` as a primary decoding strategy.
     public static func nsString(
         allowLossy: Bool = false,
         suggestedEncodings: [String.Encoding] = [],

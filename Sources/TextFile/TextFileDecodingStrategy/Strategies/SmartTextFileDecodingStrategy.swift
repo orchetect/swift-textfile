@@ -1,5 +1,5 @@
 //
-//  HybridTextFileDecodingStrategy.swift
+//  SmartTextFileDecodingStrategy.swift
 //  SwiftTextFile • https://github.com/orchetect/swift-textfile
 //  © 2026 Steffan Andrews • Licensed under MIT License
 //
@@ -23,8 +23,8 @@ import struct FoundationEssentials.URL
 import struct FoundationEssentials.UUID
 #endif
 
-/// Hybrid text file decoding strategy (recommended).
-public struct HybridTextFileDecodingStrategy {
+/// Smart text file decoding strategy (recommended).
+public struct SmartTextFileDecodingStrategy {
     /// If `true`, allow lossy text decoding if decoding can't be detected automatically.
     public var allowLossy: Bool
 
@@ -39,21 +39,21 @@ public struct HybridTextFileDecodingStrategy {
     }
 }
 
-extension HybridTextFileDecodingStrategy: Equatable { }
+extension SmartTextFileDecodingStrategy: Equatable { }
 
-extension HybridTextFileDecodingStrategy: Hashable { }
+extension SmartTextFileDecodingStrategy: Hashable { }
 
-extension HybridTextFileDecodingStrategy: Sendable { }
+extension SmartTextFileDecodingStrategy: Sendable { }
 
-extension HybridTextFileDecodingStrategy: TextFileDecodingStrategy {
+extension SmartTextFileDecodingStrategy: TextFileDecodingStrategy {
     public func decodeText(in data: Data) throws(TextFileDecodeError) -> PlainTextFile {
-        var decoded = try decodeTextHybrid(in: data, fileURL: nil)
+        var decoded = try decodeTextSmart(in: data, fileURL: nil)
         if convertLineEndings { decoded.content = decoded.content.fixedLineBreaks }
         return decoded
     }
 
     public func decodeText(in data: Data, fileURL: URL) throws(TextFileDecodeError) -> PlainTextFile {
-        var decoded = try decodeTextHybrid(in: data, fileURL: fileURL)
+        var decoded = try decodeTextSmart(in: data, fileURL: fileURL)
         if convertLineEndings { decoded.content = decoded.content.fixedLineBreaks }
         return decoded
     }
@@ -71,9 +71,9 @@ extension HybridTextFileDecodingStrategy: TextFileDecodingStrategy {
 
 // MARK: - Decoding Heuristics
 
-extension HybridTextFileDecodingStrategy {
-    /// Main hybrid decoding trunk method.
-    func decodeTextHybrid(in data: Data, fileURL: URL?) throws(TextFileDecodeError) -> PlainTextFile {
+extension SmartTextFileDecodingStrategy {
+    /// Main smart decoding trunk method.
+    func decodeTextSmart(in data: Data, fileURL: URL?) throws(TextFileDecodeError) -> PlainTextFile {
         var data = data
 
         // Step 1: try detecting a BOM, if present
@@ -150,7 +150,7 @@ extension HybridTextFileDecodingStrategy {
         fileURL: URL?
     ) throws(TextFileDecodeError) -> PlainTextFile {
         let decoded: PlainTextFile
-        let decoding: any TextFileDecodingStrategy = .bestNonHybridForCurrentPlatform(allowLossy: allowLossy)
+        let decoding: any TextFileDecodingStrategy = .bestNonSmartForCurrentPlatform(allowLossy: allowLossy)
         if let fileURL {
             decoded = try decoding.decodeText(in: data, fileURL: fileURL)
         } else {
@@ -295,15 +295,15 @@ extension HybridTextFileDecodingStrategy {
 
 // MARK: - Static Constructors
 
-extension TextFileDecodingStrategy where Self == HybridTextFileDecodingStrategy {
+extension TextFileDecodingStrategy where Self == SmartTextFileDecodingStrategy {
     /// Returns the best text file decoding method for the current platform (recommended).
-    public static func hybrid(allowLossy: Bool = true) -> HybridTextFileDecodingStrategy {
-        HybridTextFileDecodingStrategy(allowLossy: allowLossy)
+    public static func smart(allowLossy: Bool = true) -> SmartTextFileDecodingStrategy {
+        SmartTextFileDecodingStrategy(allowLossy: allowLossy)
     }
 }
 
 extension TextFileDecodingStrategy where Self == AnyTextFileDecodingStrategy {
-    fileprivate static func bestNonHybridForCurrentPlatform(allowLossy: Bool) -> AnyTextFileDecodingStrategy {
+    fileprivate static func bestNonSmartForCurrentPlatform(allowLossy: Bool) -> AnyTextFileDecodingStrategy {
         #if canImport(Darwin)
         return AnyTextFileDecodingStrategy(.nsString(allowLossy: allowLossy))
         #else
