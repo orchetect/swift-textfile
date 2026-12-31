@@ -116,6 +116,10 @@ extension ByteOrderMark {
 
 extension ByteOrderMark {
     /// The order with which to parse a text stream when matching byte order mark bytes.
+    ///
+    /// > Note:
+    /// >
+    /// > This property is mainly used internally, but is provided publicly for reference.
     public static let parseOrder: [Self] = [
         .utf8,
         .utf32BigEndian,
