@@ -15,8 +15,10 @@ extension String.Encoding {
     public var byteOrderMark: ByteOrderMark? {
         switch self {
         case .utf8: .utf8
+        case .utf16: .utf16
         case .utf16BigEndian: .utf16BigEndian
         case .utf16LittleEndian: .utf16LittleEndian
+        case .utf32: .utf32
         case .utf32BigEndian: .utf32BigEndian
         case .utf32LittleEndian: .utf32LittleEndian
         default: nil

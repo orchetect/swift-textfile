@@ -124,3 +124,23 @@ extension ByteOrderMark {
         .utf16LittleEndian
     ]
 }
+
+// MARK: - Static Constructors
+
+extension ByteOrderMark {
+    /// UTF-16 byte order using the current system's endianness.
+    public static let utf16: Self = {
+        switch _ByteOrder.platformDefault {
+        case .bigEndian: .utf16BigEndian
+        case .littleEndian: .utf16LittleEndian
+        }
+    }()
+
+    /// UTF-32 byte order using the current system's endianness.
+    public static let utf32: Self = {
+        switch _ByteOrder.platformDefault {
+        case .bigEndian: .utf32BigEndian
+        case .littleEndian: .utf32LittleEndian
+        }
+    }()
+}
