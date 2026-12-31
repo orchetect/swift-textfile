@@ -60,6 +60,6 @@ extension AnyTextFileDecodingStrategy: TextFileDecodingStrategy {
 extension TextFileDecodingStrategy where Self == AnyTextFileDecodingStrategy {
     /// Returns the best text file decoding method for the current platform.
     public static func `default`() -> AnyTextFileDecodingStrategy {
-        AnyTextFileDecodingStrategy(.hybrid())
+        AnyTextFileDecodingStrategy(.smart())
     }
 }

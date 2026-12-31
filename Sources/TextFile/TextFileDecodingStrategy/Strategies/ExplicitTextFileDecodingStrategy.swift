@@ -13,6 +13,14 @@ import struct FoundationEssentials.URL
 #endif
 
 /// Explicit text decoding using a specified encoding.
+/// Uses the `String(data:encoding:)` API with failover using the `NSString.stringEncoding(...)` API
+/// if available.
+///
+/// > Important:
+/// >
+/// > This strategy is not typically meant to be used as a primary general-purpose decoding strategy.
+/// > It is designed to be used as a conditional part of a broader text decoding heuristic.
+/// > It is recommended to use the `SmartTextFileDecodingStrategy` as a primary decoding strategy.
 public struct ExplicitTextFileDecodingStrategy {
     public var convertLineEndings: Bool
 
@@ -73,8 +81,15 @@ extension ExplicitTextFileDecodingStrategy: TextFileDecodingStrategy {
 // MARK: - Static Constructors
 
 extension TextFileDecodingStrategy where Self == ExplicitTextFileDecodingStrategy {
-    /// NSString-based text file encoding detection.
-    /// This method is only available on Apple platforms.
+    /// Explicit text decoding using a specified encoding.
+    /// Uses the `String(data:encoding:)` API with failover using the `NSString.stringEncoding(...)` API
+    /// if available.
+    ///
+    /// > Important:
+    /// >
+    /// > This strategy is not typically meant to be used as a primary general-purpose decoding strategy.
+    /// > It is designed to be used as a conditional part of a broader text decoding heuristic.
+    /// > It is recommended to use the `SmartTextFileDecodingStrategy` as a primary decoding strategy.
     public static func string(encoding: String.Encoding, convertLineEndings: Bool = true) -> ExplicitTextFileDecodingStrategy {
         ExplicitTextFileDecodingStrategy(encoding: encoding, convertLineEndings: convertLineEndings)
     }

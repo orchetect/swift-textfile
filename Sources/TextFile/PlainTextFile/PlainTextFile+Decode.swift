@@ -14,6 +14,12 @@ import FoundationEssentials
 
 extension PlainTextFile {
     /// Attempt to decode a text file on disk at the specified file URL.
+    ///
+    /// - Parameters:
+    ///   - url: File URL to text file on disk.
+    ///   - encoding: Optionally supply a text encoding if it is known.
+    ///     If decoding fails or this parameter is `nil`, the default smart decoding strategy will be used to
+    ///     attempt to auto-detect the text encoding.
     public init(
         url: URL,
         preferring encoding: String.Encoding? = nil
@@ -31,6 +37,14 @@ extension PlainTextFile {
     }
 
     /// Attempt to decode a text file on disk at the specified file URL.
+    ///
+    /// - Parameters:
+    ///   - url: File URL to text file on disk.
+    ///   - strategy: The text file decoding strategy used to decode the file. The smart decoding strategy
+    ///     is recommended and will produce the best results.
+    ///   - encoding: Optionally supply a text encoding if it is known.
+    ///     If decoding fails or this parameter is `nil`, the default smart decoding strategy will be used to
+    ///     attempt to auto-detect the text encoding.
     public init(
         url: URL,
         strategy: some TextFileDecodingStrategy,
@@ -51,13 +65,13 @@ extension PlainTextFile {
 // MARK: - Data Init
 
 extension PlainTextFile {
-    /// Attempt to decode raw text file contents.
+    /// Attempt to decode raw text file contents using the default smart encoding detection strategy.
     ///
     /// - Parameters:
-    ///   - data: Raw (encoded) text file content.
+    ///   - data: Raw (encoded) text file data.
     ///   - encoding: Optionally supply a text encoding if it is known.
-    ///     If decoding fails or this parameter is `nil`, a hybrid auto-detection strategy will be used to attempt
-    ///     to auto-detect the text encoding.
+    ///     If decoding fails or this parameter is `nil`, the default smart decoding strategy will be used to
+    ///     attempt to auto-detect the text encoding.
     public init(
         data: Data,
         preferring encoding: String.Encoding? = nil
@@ -77,12 +91,12 @@ extension PlainTextFile {
     /// Attempt to decode raw text file contents.
     ///
     /// - Parameters:
-    ///   - data: Raw (encoded) text file content.
-    ///   - strategy: Text encoding auto-detection heuristic (strategy). Hyrbid (default) is recommended and will
-    ///     produce the best results.
+    ///   - data: Raw (encoded) text file data.
+    ///   - strategy: The text file decoding strategy used to decode the file. The smart decoding strategy
+    ///     is recommended and will produce the best results.
     ///   - encoding: Optionally supply a text encoding if it is known.
-    ///     If decoding fails or this parameter is `nil`, the auto-detection strategy will be used to attempt to
-    ///     auto-detect the text encoding.
+    ///     If decoding fails or this parameter is `nil`, the default smart decoding strategy will be used to
+    ///     attempt to auto-detect the text encoding.
     public init(
         data: Data,
         strategy: some TextFileDecodingStrategy,

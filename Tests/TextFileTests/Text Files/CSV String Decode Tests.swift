@@ -9,16 +9,23 @@ import Testing
 import TestingExtensions
 @testable import TextFile
 
+/// This suite tests:
+/// - decoding text file data for most supported text encodings, and then
+/// - parses the CSV formatted text.
+///
+/// All tests in the suite run twice, first testing in-memory file content data and
+/// then testing loading the file on disk instead.
 struct CSV_StringDecode_Tests {
     // MARK: - MacRoman
 
-    @Test
-    func accentedCharacters_MacRoman_content() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_MacRoman_content(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.macRoman_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
 
         #if canImport(Darwin)
         #expect(csv.table[safeRow: 1, col: 0] == "Cliché")
@@ -34,13 +41,14 @@ struct CSV_StringDecode_Tests {
         #endif
     }
 
-    @Test
-    func accentedCharacters_MacRoman_rawText() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_MacRoman_rawText(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.macRoman_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
 
         // generate raw text
         let resourceData = try resource.data()
@@ -48,58 +56,63 @@ struct CSV_StringDecode_Tests {
         #expect(csvData == resourceData)
     }
 
-    @Test
-    func accentedCharacters_MacRoman_encoding_string() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_MacRoman_encoding_string(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.macRoman_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
-        let decoded = try PlainTextFile(
-            url: url,
-            strategy: .string(),
-            preferring: .macOSRoman // String API can't auto-detect MacRoman, must specify it
-        )
+        let strategy: some TextFileDecodingStrategy = .diskBackedString()
+        let preferredEncoding: String.Encoding = .macOSRoman // String API can't auto-detect MacRoman, must specify it
+        let decoded = try isInMemory
+            ? PlainTextFile(data: data, strategy: strategy, preferring: preferredEncoding)
+            : PlainTextFile(url: url, strategy: strategy, preferring: preferredEncoding)
         #expect(decoded.encoding == .macOSRoman)
     }
 
     #if canImport(Darwin)
-    @Test
-    func accentedCharacters_MacRoman_encoding_nsString() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_MacRoman_encoding_nsString(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.macRoman_AccentedCharacters_csv
         let url = try resource.url()
-
+        let data = try resource.data()
+        
         // check detected encoding
-        let decoded = try PlainTextFile(
-            url: url,
-            strategy: .nsString(),
-            preferring: .macOSRoman // NSString API can't auto-detect MacRoman, must specify it
-        )
+        let strategy: some TextFileDecodingStrategy = .nsString()
+        let preferredEncoding: String.Encoding = .macOSRoman // NSString API can't auto-detect MacRoman, must specify it
+        let decoded = try isInMemory
+            ? PlainTextFile(data: data, strategy: strategy, preferring: preferredEncoding)
+            : PlainTextFile(url: url, strategy: strategy, preferring: preferredEncoding)
         #expect(decoded.encoding == .macOSRoman)
     }
     #endif
 
     // MARK: - UTF-8
 
-    @Test
-    func accentedCharacters_utf8_content() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf8_content(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf8_AccentedCharacters_csv
+        let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let url = try resource.url()
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
+
         #expect(csv.table[safeRow: 1, col: 0] == "Cliché")
         #expect(csv.table[safeRow: 1, col: 1] == "Français")
         #expect(csv.table[safeRow: 2, col: 0] == "Frères")
         #expect(csv.table[safeRow: 2, col: 1] == "Piñata")
     }
 
-    @Test
-    func accentedCharacters_utf8_rawText() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf8_rawText(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf8_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
 
         // generate raw text
         let resourceData = try resource.data()
@@ -107,50 +120,61 @@ struct CSV_StringDecode_Tests {
         #expect(csvData == resourceData)
     }
 
-    @Test
-    func accentedCharacters_utf8_encoding_string() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf8_encoding_string(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf8_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
-        let decoded = try PlainTextFile(url: url, strategy: .string())
+        let strategy: some TextFileDecodingStrategy = .diskBackedString()
+        let decoded = try isInMemory
+            ? PlainTextFile(data: data, strategy: strategy)
+            : PlainTextFile(url: url, strategy: strategy)
         #expect(decoded.encoding == .utf8)
     }
 
     #if canImport(Darwin)
-    @Test
-    func accentedCharacters_utf8_encoding_nsString() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf8_encoding_nsString(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf8_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
-        let decoded = try PlainTextFile(url: url, strategy: .nsString())
+        let strategy: some TextFileDecodingStrategy = .nsString()
+        let decoded = try isInMemory
+            ? PlainTextFile(data: data, strategy: strategy)
+            : PlainTextFile(url: url, strategy: strategy)
         #expect(decoded.encoding == .utf8)
     }
     #endif
 
     // MARK: - UTF-8 with BOM
 
-    @Test
-    func accentedCharacters_utf8_BOM_content() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf8_BOM_content(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf8_BOM_AccentedCharacters_csv
+        let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let url = try resource.url()
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
+
         #expect(csv.table[safeRow: 1, col: 0] == "Cliché")
         #expect(csv.table[safeRow: 1, col: 1] == "Français")
         #expect(csv.table[safeRow: 2, col: 0] == "Frères")
         #expect(csv.table[safeRow: 2, col: 1] == "Piñata")
     }
 
-    @Test
-    func accentedCharacters_utf8_BOM_rawText() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf8_BOM_rawText(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf8_BOM_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
 
         // generate raw text
         let resourceData = try resource.data()
@@ -162,50 +186,61 @@ struct CSV_StringDecode_Tests {
         #expect(csvData == resourceData[resourceDataPostBOMByteRange])
     }
 
-    @Test
-    func accentedCharacters_utf8_BOM_encoding_string() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf8_BOM_encoding_string(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf8_BOM_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
-        let decoded = try PlainTextFile(url: url, strategy: .string())
+        let strategy: some TextFileDecodingStrategy = .diskBackedString()
+        let decoded = try isInMemory
+            ? PlainTextFile(data: data, strategy: strategy)
+            : PlainTextFile(url: url, strategy: strategy)
         #expect(decoded.encoding == .utf8)
     }
 
     #if canImport(Darwin)
-    @Test
-    func accentedCharacters_utf8_BOM_encoding_nsString() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf8_BOM_encoding_nsString(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf8_BOM_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
-        let decoded = try PlainTextFile(url: url, strategy: .nsString())
+        let strategy: some TextFileDecodingStrategy = .nsString()
+        let decoded = try isInMemory
+            ? PlainTextFile(data: data, strategy: strategy)
+            : PlainTextFile(url: url, strategy: strategy)
         #expect(decoded.encoding == .utf8)
     }
     #endif
 
     // MARK: - UTF-16 Big-Endian
 
-    @Test
-    func accentedCharacters_utf16BE_content() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf16BE_content(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf16BE_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
+
         #expect(csv.table[safeRow: 1, col: 0] == "Cliché")
         #expect(csv.table[safeRow: 1, col: 1] == "Français")
         #expect(csv.table[safeRow: 2, col: 0] == "Frères")
         #expect(csv.table[safeRow: 2, col: 1] == "Piñata")
     }
 
-    @Test
-    func accentedCharacters_utf16BE_rawText() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf16BE_rawText(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf16BE_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
 
         // generate raw text
         let resourceData = try resource.data()
@@ -213,28 +248,36 @@ struct CSV_StringDecode_Tests {
         #expect(csvData == resourceData)
     }
 
-    @Test
-    func accentedCharacters_utf16BE_encoding_string() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf16BE_encoding_string(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf16BE_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
         withKnownIssue("String decoding API cannot auto-detect UTF-16 without a BOM.") {
-            let decoded = try PlainTextFile(url: url, strategy: .string())
+            let strategy: some TextFileDecodingStrategy = .diskBackedString()
+            let decoded = try isInMemory
+                ? PlainTextFile(data: data, strategy: strategy)
+                : PlainTextFile(url: url, strategy: strategy)
             _ = decoded
             // #expect(decoded.encoding == .utf16BigEndian)
         }
     }
 
     #if canImport(Darwin)
-    @Test
-    func accentedCharacters_utf16BE_encoding_nsString() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf16BE_encoding_nsString(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf16BE_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
         withKnownIssue("NSString decoding API cannot auto-detect UTF-16 without a BOM.") {
-            let decoded = try PlainTextFile(url: url, strategy: .nsString())
+            let strategy: some TextFileDecodingStrategy = .nsString()
+            let decoded = try isInMemory
+                ? PlainTextFile(data: data, strategy: strategy)
+                : PlainTextFile(url: url, strategy: strategy)
             _ = decoded
             // #expect(decoded.encoding == .utf16BigEndian)
         }
@@ -243,26 +286,29 @@ struct CSV_StringDecode_Tests {
 
     // MARK: - UTF-16 Big-Endian with BOM
 
-    @Test
-    func accentedCharacters_utf16BE_BOM_content() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf16BE_BOM_content(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf16BE_BOM_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
+
         #expect(csv.table[safeRow: 1, col: 0] == "Cliché")
         #expect(csv.table[safeRow: 1, col: 1] == "Français")
         #expect(csv.table[safeRow: 2, col: 0] == "Frères")
         #expect(csv.table[safeRow: 2, col: 1] == "Piñata")
     }
 
-    @Test
-    func accentedCharacters_utf16BE_BOM_rawText() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf16BE_BOM_rawText(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf16BE_BOM_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
 
         // generate raw text
         let resourceData = try resource.data()
@@ -270,50 +316,61 @@ struct CSV_StringDecode_Tests {
         #expect(csvData == resourceData)
     }
 
-    @Test
-    func accentedCharacters_utf16BE_BOM_encoding_string() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf16BE_BOM_encoding_string(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf16BE_BOM_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
-        let decoded = try PlainTextFile(url: url, strategy: .string())
+        let strategy: some TextFileDecodingStrategy = .diskBackedString()
+        let decoded = try isInMemory
+            ? PlainTextFile(data: data, strategy: strategy)
+            : PlainTextFile(url: url, strategy: strategy)
         #expect((decoded.encoding == .utf16BigEndian) || (decoded.encoding == .utf16))
     }
 
     #if canImport(Darwin)
-    @Test
-    func accentedCharacters_utf16BE_BOM_encoding_nsString() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf16BE_BOM_encoding_nsString(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf16BE_BOM_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
-        let decoded = try PlainTextFile(url: url, strategy: .nsString())
+        let strategy: some TextFileDecodingStrategy = .nsString()
+        let decoded = try isInMemory
+            ? PlainTextFile(data: data, strategy: strategy)
+            : PlainTextFile(url: url, strategy: strategy)
         #expect((decoded.encoding == .utf16BigEndian) || (decoded.encoding == .utf16))
     }
     #endif
 
     // MARK: - UTF-16 Little-Endian
 
-    @Test
-    func accentedCharacters_utf16LE_content() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf16LE_content(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf16LE_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
+
         #expect(csv.table[safeRow: 1, col: 0] == "Cliché")
         #expect(csv.table[safeRow: 1, col: 1] == "Français")
         #expect(csv.table[safeRow: 2, col: 0] == "Frères")
         #expect(csv.table[safeRow: 2, col: 1] == "Piñata")
     }
 
-    @Test
-    func accentedCharacters_utf16LE_rawText() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf16LE_rawText(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf16LE_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
 
         // generate raw text
         let resourceData = try resource.data()
@@ -321,28 +378,36 @@ struct CSV_StringDecode_Tests {
         #expect(csvData == resourceData)
     }
 
-    @Test
-    func accentedCharacters_utf16LE_encoding_string() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf16LE_encoding_string(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf16LE_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
         withKnownIssue("String decoding API cannot auto-detect UTF-16 without a BOM.") {
-            let decoded = try PlainTextFile(url: url, strategy: .string())
+            let strategy: some TextFileDecodingStrategy = .diskBackedString()
+            let decoded = try isInMemory
+                ? PlainTextFile(data: data, strategy: strategy)
+                : PlainTextFile(url: url, strategy: strategy)
             _ = decoded
             // #expect(decoded.encoding == .utf16LittleEndian)
         }
     }
 
     #if canImport(Darwin)
-    @Test
-    func accentedCharacters_utf16LE_encoding_nsString() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf16LE_encoding_nsString(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf16LE_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
         withKnownIssue("NSString decoding API cannot auto-detect UTF-16 without a BOM.") {
-            let decoded = try PlainTextFile(url: url, strategy: .nsString())
+            let strategy: some TextFileDecodingStrategy = .nsString()
+            let decoded = try isInMemory
+                ? PlainTextFile(data: data, strategy: strategy)
+                : PlainTextFile(url: url, strategy: strategy)
             _ = decoded
             // #expect(decoded.encoding == .utf16LittleEndian)
         }
@@ -351,26 +416,29 @@ struct CSV_StringDecode_Tests {
 
     // MARK: - UTF-16 Little-Endian with BOM
 
-    @Test
-    func accentedCharacters_utf16LE_BOM_content() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf16LE_BOM_content(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf16LE_BOM_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
+
         #expect(csv.table[safeRow: 1, col: 0] == "Cliché")
         #expect(csv.table[safeRow: 1, col: 1] == "Français")
         #expect(csv.table[safeRow: 2, col: 0] == "Frères")
         #expect(csv.table[safeRow: 2, col: 1] == "Piñata")
     }
 
-    @Test
-    func accentedCharacters_utf16LE_BOM_rawText() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf16LE_BOM_rawText(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf16LE_BOM_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
 
         // generate raw text
         let resourceData = try resource.data()
@@ -378,50 +446,61 @@ struct CSV_StringDecode_Tests {
         #expect(csvData == resourceData)
     }
 
-    @Test
-    func accentedCharacters_utf16LE_BOM_encoding_string() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf16LE_BOM_encoding_string(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf16LE_BOM_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
-        let decoded = try PlainTextFile(url: url, strategy: .string())
+        let strategy: some TextFileDecodingStrategy = .diskBackedString()
+        let decoded = try isInMemory
+            ? PlainTextFile(data: data, strategy: strategy)
+            : PlainTextFile(url: url, strategy: strategy)
         #expect((decoded.encoding == .utf16LittleEndian) || (decoded.encoding == .utf16))
     }
 
     #if canImport(Darwin)
-    @Test
-    func accentedCharacters_utf16LE_BOM_encoding_nsString() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf16LE_BOM_encoding_nsString(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf16LE_BOM_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
-        let decoded = try PlainTextFile(url: url, strategy: .nsString())
+        let strategy: some TextFileDecodingStrategy = .nsString()
+        let decoded = try isInMemory
+            ? PlainTextFile(data: data, strategy: strategy)
+            : PlainTextFile(url: url, strategy: strategy)
         #expect((decoded.encoding == .utf16LittleEndian) || (decoded.encoding == .utf16))
     }
     #endif
 
     // MARK: - UTF-32 Little-Endian
 
-    @Test
-    func accentedCharacters_utf32LE_content() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf32LE_content(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf32LE_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
+
         #expect(csv.table[safeRow: 1, col: 0] == "Cliché")
         #expect(csv.table[safeRow: 1, col: 1] == "Français")
         #expect(csv.table[safeRow: 2, col: 0] == "Frères")
         #expect(csv.table[safeRow: 2, col: 1] == "Piñata")
     }
 
-    @Test
-    func accentedCharacters_utf32LE_rawText() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf32LE_rawText(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf32LE_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
 
         // generate raw text
         let resourceData = try resource.data()
@@ -429,28 +508,36 @@ struct CSV_StringDecode_Tests {
         #expect(csvData == resourceData)
     }
 
-    @Test
-    func accentedCharacters_utf32LE_encoding_string() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf32LE_encoding_string(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf32LE_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
         withKnownIssue("String decoding API cannot auto-detect UTF-32 without a BOM.") {
-            let decoded = try PlainTextFile(url: url, strategy: .string())
+            let strategy: some TextFileDecodingStrategy = .diskBackedString()
+            let decoded = try isInMemory
+                ? PlainTextFile(data: data, strategy: strategy)
+                : PlainTextFile(url: url, strategy: strategy)
             _ = decoded
             // #expect(decoded.encoding == .utf32LittleEndian)
         }
     }
 
     #if canImport(Darwin)
-    @Test
-    func accentedCharacters_utf32LE_encoding_nsString() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf32LE_encoding_nsString(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf32LE_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
         withKnownIssue("NSString decoding API cannot auto-detect UTF-32 without a BOM.") {
-            let decoded = try PlainTextFile(url: url, strategy: .nsString())
+            let strategy: some TextFileDecodingStrategy = .nsString()
+            let decoded = try isInMemory
+                ? PlainTextFile(data: data, strategy: strategy)
+                : PlainTextFile(url: url, strategy: strategy)
             _ = decoded
             // #expect(decoded.encoding == .utf32LittleEndian)
         }
@@ -459,26 +546,29 @@ struct CSV_StringDecode_Tests {
 
     // MARK: - UTF-32 Little-Endian with BOM
 
-    @Test
-    func accentedCharacters_utf32LE_BOM_content() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf32LE_BOM_content(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf32LE_BOM_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
+
         #expect(csv.table[safeRow: 1, col: 0] == "Cliché")
         #expect(csv.table[safeRow: 1, col: 1] == "Français")
         #expect(csv.table[safeRow: 2, col: 0] == "Frères")
         #expect(csv.table[safeRow: 2, col: 1] == "Piñata")
     }
 
-    @Test
-    func accentedCharacters_utf32LE_BOM_rawText() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf32LE_BOM_rawText(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf32LE_BOM_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
 
         // generate raw text
         let resourceData = try resource.data()
@@ -486,50 +576,61 @@ struct CSV_StringDecode_Tests {
         #expect(csvData == resourceData)
     }
 
-    @Test
-    func accentedCharacters_utf32LE_BOM_encoding_string() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf32LE_BOM_encoding_string(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf32LE_BOM_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
-        let decoded = try PlainTextFile(url: url, strategy: .string())
+        let strategy: some TextFileDecodingStrategy = .diskBackedString()
+        let decoded = try isInMemory
+            ? PlainTextFile(data: data, strategy: strategy)
+            : PlainTextFile(url: url, strategy: strategy)
         #expect((decoded.encoding == .utf32LittleEndian) || (decoded.encoding == .utf32))
     }
 
     #if canImport(Darwin)
-    @Test
-    func accentedCharacters_utf32LE_BOM_encoding_nsString() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_utf32LE_BOM_encoding_nsString(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.utf32LE_BOM_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
-        let decoded = try PlainTextFile(url: url, strategy: .nsString())
+        let strategy: some TextFileDecodingStrategy = .nsString()
+        let decoded = try isInMemory
+            ? PlainTextFile(data: data, strategy: strategy)
+            : PlainTextFile(url: url, strategy: strategy)
         #expect((decoded.encoding == .utf32LittleEndian) || (decoded.encoding == .utf32))
     }
     #endif
 
     // MARK: - Windows 1252
 
-    @Test
-    func accentedCharacters_windows1252_content() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_windows1252_content(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.windows1252_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
+
         #expect(csv.table[safeRow: 1, col: 0] == "Cliché")
         #expect(csv.table[safeRow: 1, col: 1] == "Français")
         #expect(csv.table[safeRow: 2, col: 0] == "Frères")
         #expect(csv.table[safeRow: 2, col: 1] == "Piñata")
     }
 
-    @Test
-    func accentedCharacters_windows1252_rawText() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_windows1252_rawText(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.windows1252_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
 
         // generate raw text
         let resourceData = try resource.data()
@@ -537,28 +638,36 @@ struct CSV_StringDecode_Tests {
         #expect(csvData == resourceData)
     }
 
-    @Test
-    func accentedCharacters_windows1252_encoding_string() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_windows1252_encoding_string(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.windows1252_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
         // TODO: add support for Windows 1252 decoding on Linux
         withKnownIssue("String decoding API doesn't recognize Windows 1252 encoding.") {
-            let decoded = try PlainTextFile(url: url, strategy: .string())
+            let strategy: some TextFileDecodingStrategy = .diskBackedString()
+            let decoded = try isInMemory
+                ? PlainTextFile(data: data, strategy: strategy)
+                : PlainTextFile(url: url, strategy: strategy)
             _ = decoded
             // #expect(decoded.encoding == .windowsCP1252)
         }
     }
 
     #if canImport(Darwin)
-    @Test
-    func accentedCharacters_windows1252_encoding_nsString() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_windows1252_encoding_nsString(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.windows1252_AccentedCharacters_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // check detected encoding
-        let decoded = try PlainTextFile(url: url, strategy: .nsString())
+        let strategy: some TextFileDecodingStrategy = .nsString()
+        let decoded = try isInMemory
+            ? PlainTextFile(data: data, strategy: strategy)
+            : PlainTextFile(url: url, strategy: strategy)
         #expect(decoded.encoding == .windowsCP1252)
     }
     #endif
@@ -567,13 +676,15 @@ struct CSV_StringDecode_Tests {
 
     /// This tests a scenario of a CSV file found in the wild that was malformed.
     /// The file was Windows 1252 encoded, but had a UTF-8 BOM errantly inserted at the start.
-    @Test
-    func accentedCharacters_windows1252_utf8BOM_content() throws {
+    @Test(arguments: [true, false])
+    func accentedCharacters_windows1252_utf8BOM_content(isInMemory: Bool) throws {
         let resource = TestResource.TextFiles.windows1252_AccentedCharacters_WithUTF8BOM_csv
         let url = try resource.url()
+        let data = try resource.data()
 
         // parse CSV
-        let csv = try CSV(file: url)
+        let csv = try isInMemory ? CSV(data: data) : CSV(file: url)
+
         #expect(csv.table[safeRow: 1, col: 0] == "Cliché")
         #expect(csv.table[safeRow: 1, col: 1] == "Français")
         #expect(csv.table[safeRow: 2, col: 0] == "Frères")

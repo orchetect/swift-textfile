@@ -18,10 +18,14 @@ import struct Foundation.StringEncodingDetectionOptionsKey
 import struct Foundation.URL
 import struct Foundation.UUID
 
-/// NSString-based text file encoding detection.
+/// `NSString`-based text file encoding detection.
+/// Uses the `NSString.stringEncoding(...)` API, which is only available on Apple platforms.
 ///
-/// This method is only available on Apple platforms.
-/// (`NSString.stringEncoding()` is not available on non-Apple platforms.)
+/// > Important:
+/// >
+/// > This strategy is not typically meant to be used as a primary general-purpose decoding strategy.
+/// > It is designed to be used as a conditional part of a broader text decoding heuristic.
+/// > It is recommended to use the `SmartTextFileDecodingStrategy` as a primary decoding strategy.
 public struct NSStringTextFileDecodingStrategy {
     public var convertLineEndings: Bool
 
@@ -154,8 +158,14 @@ extension String.Encoding {
 // MARK: - Static Constructors
 
 extension TextFileDecodingStrategy where Self == NSStringTextFileDecodingStrategy {
-    /// NSString-based text file encoding detection.
-    /// This method is only available on Apple platforms.
+    /// `NSString`-based text file encoding detection.
+    /// Uses the `NSString.stringEncoding(...)` API, which is only available on Apple platforms.
+    ///
+    /// > Important:
+    /// >
+    /// > This strategy is not typically meant to be used as a primary general-purpose decoding strategy.
+    /// > It is designed to be used as a conditional part of a broader text decoding heuristic.
+    /// > It is recommended to use the `SmartTextFileDecodingStrategy` as a primary decoding strategy.
     public static func nsString(
         allowLossy: Bool = false,
         suggestedEncodings: [String.Encoding] = [],
