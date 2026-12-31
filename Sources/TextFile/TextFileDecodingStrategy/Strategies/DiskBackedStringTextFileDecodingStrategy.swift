@@ -61,9 +61,26 @@ extension DiskBackedStringTextFileDecodingStrategy: TextFileDecodingStrategy {
 
     public func decodeText(in data: Data, fileURL: URL) throws(TextFileDecodeError) -> PlainTextFile {
         do {
+            // decode
             var usedEncoding: String.Encoding = .utf8
             let text = try String(contentsOfFile: fileURL.path, usedEncoding: &usedEncoding)
             let encoding = usedEncoding
+
+            // validation
+            switch encoding {
+            case .utf16, .utf16BigEndian, .utf16LittleEndian:
+                guard data.count.isMultiple(of: 2) else {
+                    throw TextFileDecodeError.fileReadError(underlyingError: nil)
+                }
+            case .utf32, .utf32BigEndian, .utf32LittleEndian:
+                guard data.count.isMultiple(of: 4) else {
+                    throw TextFileDecodeError.fileReadError(underlyingError: nil)
+                }
+            default:
+                break
+            }
+
+            // process
             var decoded = PlainTextFile(content: text, encoding: encoding)
             if convertLineEndings { decoded.content = decoded.content.fixedLineBreaks }
             return decoded
